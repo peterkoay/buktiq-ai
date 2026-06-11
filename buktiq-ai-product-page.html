@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>buktiq.ai — AI-Augmented Enterprise QA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg: #0D1117;
+    --bg2: #161B22;
+    --bg3: #1E242D;
+    --border: rgba(255,255,255,0.08);
+    --border2: rgba(0,201,167,0.25);
+    --teal: #00C9A7;
+    --teal-dim: rgba(0,201,167,0.12);
+    --teal-mid: rgba(0,201,167,0.35);
+    --sand: #F5EDD6;
+    --text: #E8EDF2;
+    --muted: #8B95A3;
+    --muted2: #5A6470;
+    --red: #FF6B6B;
+    --amber: #FFAA44;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Inter', sans-serif;
+    font-size: 16px;
+    line-height: 1.7;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--teal); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  /* NAV */
+  nav {
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1rem 2.5rem;
+    background: rgba(13,17,23,0.92);
+    border-bottom: 0.5px solid var(--border);
+    backdrop-filter: blur(8px);
+  }
+
+  .nav-brand {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.1rem;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: -0.02em;
+  }
+
+  .nav-brand span { color: var(--muted); }
+
+  nav a.nav-link {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-left: 2rem;
+    transition: color 0.2s;
+  }
+  nav a.nav-link:hover { color: var(--text); text-decoration: none; }
+
+  /* HERO */
+  .hero {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 6rem 2.5rem 5rem;
+  }
+
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 400;
+    color: var(--teal);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 2.5rem;
+  }
+
+  .terminal-trace {
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: 8px;
+    padding: 1.25rem 1.5rem;
+    font-family: 'DM Mono', monospace;
+    font-size: 0.82rem;
+    line-height: 1.9;
+    margin-bottom: 3rem;
+    overflow: hidden;
+  }
+
+  .trace-line { display: block; }
+  .trace-ts { color: var(--muted2); }
+  .trace-warn { color: var(--amber); }
+  .trace-err { color: var(--red); }
+  .trace-ok { color: var(--teal); }
+  .trace-dim { color: var(--muted); }
+  .trace-cursor {
+    display: inline-block;
+    width: 8px;
+    height: 1em;
+    background: var(--teal);
+    vertical-align: middle;
+    animation: blink 1.1s step-end infinite;
+    opacity: 0;
+  }
+
+  @keyframes blink { 0%,100%{opacity:0} 50%{opacity:1} }
+
+  .hero h1 {
+    font-family: 'DM Mono', monospace;
+    font-size: clamp(2rem, 5vw, 3rem);
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.03em;
+    color: var(--text);
+    margin-bottom: 1.25rem;
+  }
+
+  .hero h1 em {
+    font-style: normal;
+    color: var(--teal);
+  }
+
+  .hero-sub {
+    font-size: 1.1rem;
+    color: var(--muted);
+    max-width: 560px;
+    line-height: 1.75;
+    margin-bottom: 2.5rem;
+  }
+
+  .hero-cta-row {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .btn-primary {
+    display: inline-block;
+    padding: 0.7rem 1.6rem;
+    background: var(--teal);
+    color: #0D1117;
+    font-family: 'Inter', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border-radius: 6px;
+    transition: opacity 0.2s, transform 0.1s;
+  }
+  .btn-primary:hover { opacity: 0.88; text-decoration: none; transform: translateY(-1px); }
+
+  .btn-ghost {
+    display: inline-block;
+    padding: 0.7rem 1.4rem;
+    border: 0.5px solid var(--border2);
+    color: var(--teal);
+    font-size: 0.9rem;
+    border-radius: 6px;
+    transition: background 0.2s;
+  }
+  .btn-ghost:hover { background: var(--teal-dim); text-decoration: none; }
+
+  /* OUTCOME BAR */
+  .outcome-bar {
+    border-top: 0.5px solid var(--border);
+    border-bottom: 0.5px solid var(--border);
+    background: var(--bg2);
+    padding: 2rem 2.5rem;
+  }
+
+  .outcome-inner {
+    max-width: 860px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 0;
+  }
+
+  .outcome-stat {
+    padding: 0 2rem 0 0;
+    border-right: 0.5px solid var(--border);
+  }
+  .outcome-stat:last-child { border-right: none; padding-right: 0; padding-left: 2rem; }
+  .outcome-stat:first-child { padding-left: 0; }
+
+  .outcome-number {
+    font-family: 'DM Mono', monospace;
+    font-size: 2.2rem;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: -0.04em;
+    line-height: 1;
+    display: block;
+    margin-bottom: 0.3rem;
+  }
+
+  .outcome-label {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+
+  /* SECTIONS */
+  section {
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 5rem 2.5rem;
+  }
+
+  .section-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--teal);
+    margin-bottom: 0.75rem;
+  }
+
+  h2 {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.5rem;
+    font-weight: 500;
+    letter-spacing: -0.02em;
+    color: var(--text);
+    margin-bottom: 1rem;
+  }
+
+  .section-intro {
+    font-size: 1rem;
+    color: var(--muted);
+    max-width: 560px;
+    margin-bottom: 3rem;
+  }
+
+  /* PROBLEM BLOCK */
+  .problem-quote {
+    border-left: 2px solid var(--teal);
+    padding: 1.25rem 1.5rem;
+    background: var(--teal-dim);
+    border-radius: 0 6px 6px 0;
+    font-size: 1rem;
+    color: var(--text);
+    line-height: 1.7;
+    margin-bottom: 1.5rem;
+  }
+
+  .problem-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 1rem;
+    margin-top: 2rem;
+  }
+
+  .problem-card {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 8px;
+    padding: 1.25rem 1.25rem 1.25rem 1rem;
+    border-left: 2px solid var(--red);
+  }
+
+  .problem-card p {
+    font-size: 0.9rem;
+    color: var(--muted);
+    line-height: 1.6;
+  }
+
+  .problem-card strong {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+
+  /* HOW IT WORKS */
+  .pillar-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 1.25rem;
+  }
+
+  .pillar {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+    transition: border-color 0.2s;
+  }
+  .pillar:hover { border-color: var(--teal-mid); }
+
+  .pillar-index {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    color: var(--teal);
+    letter-spacing: 0.08em;
+    margin-bottom: 0.75rem;
+  }
+
+  .pillar h3 {
+    font-size: 0.95rem;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+
+  .pillar p {
+    font-size: 0.875rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+
+  /* OUTCOME STORY */
+  .outcome-story {
+    background: var(--bg2);
+    border: 0.5px solid var(--border2);
+    border-radius: 10px;
+    padding: 2.5rem;
+  }
+
+  .outcome-story-headline {
+    font-family: 'DM Mono', monospace;
+    font-size: 1.6rem;
+    font-weight: 500;
+    color: var(--teal);
+    letter-spacing: -0.03em;
+    margin-bottom: 0.5rem;
+  }
+
+  .outcome-story p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    max-width: 580px;
+    line-height: 1.75;
+    margin-bottom: 1.5rem;
+  }
+
+  .compare-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 1.5rem;
+  }
+
+  .compare-col {
+    padding: 1rem 1.25rem;
+    border-radius: 6px;
+  }
+
+  .compare-col.before {
+    background: rgba(255,107,107,0.07);
+    border: 0.5px solid rgba(255,107,107,0.2);
+  }
+
+  .compare-col.after {
+    background: var(--teal-dim);
+    border: 0.5px solid var(--teal-mid);
+  }
+
+  .compare-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 0.75rem;
+    font-weight: 400;
+  }
+
+  .compare-col.before .compare-label { color: var(--red); }
+  .compare-col.after .compare-label { color: var(--teal); }
+
+  .compare-col ul {
+    list-style: none;
+    padding: 0;
+  }
+
+  .compare-col ul li {
+    font-size: 0.85rem;
+    color: var(--muted);
+    padding: 0.3rem 0;
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    line-height: 1.5;
+  }
+
+  .compare-col ul li::before {
+    flex-shrink: 0;
+    margin-top: 0.25rem;
+    font-size: 0.7rem;
+  }
+  .compare-col.before ul li::before { content: "×"; color: var(--red); }
+  .compare-col.after ul li::before { content: "✓"; color: var(--teal); }
+
+  /* ABOUT */
+  .about-block {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3rem;
+    align-items: center;
+  }
+
+  @media (max-width: 640px) {
+    .about-block { grid-template-columns: 1fr; }
+    .compare-row { grid-template-columns: 1fr; }
+    nav { padding: 1rem 1.25rem; }
+    .nav-links { display: none; }
+    .hero, section { padding-left: 1.25rem; padding-right: 1.25rem; }
+    .outcome-inner { gap: 1.5rem; }
+    .outcome-stat { border-right: none; padding: 0; }
+    .outcome-stat:last-child { padding-left: 0; }
+  }
+
+  .about-text p {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.75;
+    margin-bottom: 1rem;
+  }
+
+  .about-tags {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .tag {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.75rem;
+    background: var(--teal-dim);
+    border: 0.5px solid var(--teal-mid);
+    color: var(--teal);
+    border-radius: 4px;
+    letter-spacing: 0.03em;
+  }
+
+  .about-meta {
+    background: var(--bg2);
+    border: 0.5px solid var(--border);
+    border-radius: 10px;
+    padding: 1.5rem;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 0.6rem 0;
+    border-bottom: 0.5px solid var(--border);
+    font-size: 0.85rem;
+  }
+  .meta-row:last-child { border-bottom: none; }
+  .meta-key { color: var(--muted2); font-size: 0.8rem; }
+  .meta-val { color: var(--text); text-align: right; max-width: 60%; }
+
+  /* FOOTER */
+  footer {
+    border-top: 0.5px solid var(--border);
+    padding: 2.5rem;
+    text-align: center;
+  }
+
+  footer p { font-size: 0.82rem; color: var(--muted2); line-height: 1.7; }
+
+  /* FADE IN */
+  .fade-in {
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.55s ease, transform 0.55s ease;
+  }
+  .fade-in.visible { opacity: 1; transform: none; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .fade-in { opacity: 1; transform: none; }
+    .trace-cursor { animation: none; opacity: 1; }
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <span class="nav-brand">buktiq<span>.ai</span></span>
+  <div class="nav-links">
+    <a href="#problem" class="nav-link">Problem</a>
+    <a href="#how" class="nav-link">How it works</a>
+    <a href="#outcome" class="nav-link">Outcomes</a>
+    <a href="#about" class="nav-link">About</a>
+  </div>
+</nav>
+
+<div class="hero">
+  <div class="hero-eyebrow">Enterprise QA · AI-Augmented · Built in production</div>
+
+  <div class="terminal-trace" id="terminal" aria-label="buktiq.ai signal trace demo" role="img">
+    <span class="trace-line"><span class="trace-ts">[08:42:11] </span><span class="trace-warn">WARN</span><span class="trace-dim">  WPE::GStreamer pipeline stall — buffer underrun on stream_id:0xF4A2</span></span>
+    <span class="trace-line"><span class="trace-ts">[08:42:13] </span><span class="trace-err">ERROR</span><span class="trace-dim"> DRM::Widevine L1 session expired mid-session — CDM reinit failed</span></span>
+    <span class="trace-line"><span class="trace-ts">[08:42:14] </span><span class="trace-dim">      buktiq.ai ›› analysing signal correlation across 3 fault domains...</span></span>
+    <span class="trace-line"><span class="trace-ts">[08:42:15] </span><span class="trace-ok">INSIGHT</span><span class="trace-dim"> Root cause: Hermes session token stale after LSM migration — not CDM fault</span></span>
+    <span class="trace-line"><span class="trace-ts">[08:42:15] </span><span class="trace-ok">ACTION </span><span class="trace-dim"> Suggested: force session re-auth before next WPE cold launch</span></span>
+    <span class="trace-line"><span class="trace-ts">[08:42:15] </span><span class="trace-dim">      Evidence packaged for vendor escalation — confidence: </span><span class="trace-ok">high</span><span class="trace-cursor" id="cursor"></span></span>
+  </div>
+
+  <h1>QA that reads the signal,<br>not just the noise.</h1>
+  <p class="hero-sub">buktiq.ai is an AI-augmented enterprise QA framework that correlates multi-layer platform signals, accelerates root cause analysis, and packages evidence — so your team ships faster with fewer defects.</p>
+
+  <div class="hero-cta-row">
+    <a href="https://www.linkedin.com/in/peterkoay" class="btn-primary" target="_blank" rel="noopener">Read the framework →</a>
+    <a href="#outcome" class="btn-ghost">See the outcome data</a>
+  </div>
+</div>
+
+<div class="outcome-bar fade-in">
+  <div class="outcome-inner">
+    <div class="outcome-stat">
+      <span class="outcome-number">30%</span>
+      <span class="outcome-label">Defect reduction<br>Q1–Q2 2026 vs Q1–Q2 2025</span>
+    </div>
+    <div class="outcome-stat">
+      <span class="outcome-number">60–70%</span>
+      <span class="outcome-label">Faster root cause<br>on complex platform failures</span>
+    </div>
+    <div class="outcome-stat">
+      <span class="outcome-number">5.3M</span>
+      <span class="outcome-label">Subscribers on the<br>platform it runs on</span>
+    </div>
+    <div class="outcome-stat">
+      <span class="outcome-number">2</span>
+      <span class="outcome-label">Live production<br>STB platforms validated</span>
+    </div>
+  </div>
+</div>
+
+<section id="problem" class="fade-in">
+  <div class="section-eyebrow">The problem</div>
+  <h2>Platform complexity has outgrown<br>manual QA methods.</h2>
+  <p class="section-intro">Modern consumer device platforms stack firmware, OS, browser runtime, DRM, and streaming services into a single failure chain. When something breaks, the signal is buried.</p>
+
+  <div class="problem-quote">
+    "The bug report says the video froze. The log says the DRM session expired. But the actual cause is a stale auth token from a middleware migration three layers deep — and without AI correlation, that takes days to find."
+  </div>
+
+  <div class="problem-grid">
+    <div class="problem-card">
+      <strong>Signal fragmentation</strong>
+      <p>Failures surface across firmware, browser, DRM, and streaming layers simultaneously. No single log tells the full story.</p>
+    </div>
+    <div class="problem-card">
+      <strong>Investigation drag</strong>
+      <p>Senior engineers spend 60–70% of critical incident time triaging logs manually before a root cause hypothesis even forms.</p>
+    </div>
+    <div class="problem-card">
+      <strong>Weak vendor evidence</strong>
+      <p>Escalations without structured, correlated evidence get deprioritised. Bugs bounce back. Release timelines slip.</p>
+    </div>
+  </div>
+</section>
+
+<section id="how" class="fade-in">
+  <div class="section-eyebrow">How it works</div>
+  <h2>Five pillars. One orchestrated<br>investigation pipeline.</h2>
+  <p class="section-intro">buktiq.ai embeds AI agents into each stage of the QA workflow — from signal ingestion to evidence packaging — replacing manual triage with structured, repeatable intelligence.</p>
+
+  <div class="pillar-grid">
+    <div class="pillar">
+      <div class="pillar-index">PILLAR 01</div>
+      <h3>Signal ingestion</h3>
+      <p>Multi-source log collection across firmware, browser runtime, DRM pipeline, and streaming layers. Structured for AI analysis, not just search.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-index">PILLAR 02</div>
+      <h3>Fault domain correlation</h3>
+      <p>AI agents map failure signals across domains — identifying cross-layer causation that manual triage misses or takes hours to surface.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-index">PILLAR 03</div>
+      <h3>Root cause hypothesis</h3>
+      <p>Ranked hypotheses with confidence levels and supporting evidence chains. Engineers validate, not investigate from scratch.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-index">PILLAR 04</div>
+      <h3>Evidence packaging</h3>
+      <p>Structured escalation-ready artefacts: correlated log excerpts, reproduction steps, and impact scope — formatted for vendor and engineering review.</p>
+    </div>
+    <div class="pillar">
+      <div class="pillar-index">PILLAR 05</div>
+      <h3>Feedback loop</h3>
+      <p>Resolution data feeds back into the signal model. buktiq.ai gets sharper with every closed defect — building institutional QA memory.</p>
+    </div>
+  </div>
+</section>
+
+<section id="outcome" class="fade-in">
+  <div class="section-eyebrow">Outcomes</div>
+  <h2>Measured on a live 5.3M-subscriber<br>production platform.</h2>
+  <p class="section-intro">buktiq.ai was built inside Astro Malaysia and validated across two full release cycles — not in a sandbox.</p>
+
+  <div class="outcome-story">
+    <div class="outcome-story-headline">30% fewer defects.<br>Same team. Same timeline.</div>
+    <p>Comparing Q1–Q2 2026 against Q1–Q2 2025 across identical milestone release structures, buktiq.ai delivered a measurable reduction in escaped defects — without increasing headcount or extending release windows.</p>
+
+    <div class="compare-row">
+      <div class="compare-col before">
+        <div class="compare-label">Before buktiq.ai</div>
+        <ul>
+          <li>Manual log triage per incident</li>
+          <li>Root cause in hours to days</li>
+          <li>Vendor escalations with weak evidence</li>
+          <li>Institutional knowledge in individuals</li>
+          <li>Investigation quality varies by seniority</li>
+        </ul>
+      </div>
+      <div class="compare-col after">
+        <div class="compare-label">With buktiq.ai</div>
+        <ul>
+          <li>AI-correlated signal analysis</li>
+          <li>Root cause in minutes to hours</li>
+          <li>Structured evidence packages for escalation</li>
+          <li>Shared AI-augmented QA memory</li>
+          <li>Consistent, repeatable investigation quality</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about" class="fade-in">
+  <div class="section-eyebrow">About</div>
+  <h2>Built by a practitioner,<br>not a research project.</h2>
+
+  <div class="about-block">
+    <div class="about-text">
+      <p>buktiq.ai is a self-initiated AI framework developed by Peter Koay, AVP of Product Management & Delivery at Astro Malaysia Holdings — under real resource constraints, on a live multi-vendor platform serving 5.3 million subscribers.</p>
+      <p>It was not designed in a lab or built for a slide deck. It runs alongside Irdeto RDK-VA and Synamedia Linux STB platforms, and has been validated across M6, M7, and M8 milestone release cycles.</p>
+      <p>The framework is part of a broader AI-augmented delivery initiative that also includes prodiq.ai — a parallel framework for AI-assisted product management.</p>
+      <div class="about-tags">
+        <span class="tag">Enterprise QA</span>
+        <span class="tag">Multi-model AI</span>
+        <span class="tag">Consumer electronics</span>
+        <span class="tag">OTT platforms</span>
+        <span class="tag">DRM & streaming</span>
+        <span class="tag">Irdeto RDK-VA</span>
+        <span class="tag">Synamedia Linux</span>
+      </div>
+    </div>
+
+    <div class="about-meta">
+      <div class="meta-row">
+        <span class="meta-key">Architect</span>
+        <span class="meta-val">Peter Koay Wee Jin</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Role</span>
+        <span class="meta-val">AVP, Product Management & Delivery — Astro Malaysia</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Platform</span>
+        <span class="meta-val">Irdeto RDK-VA · Synamedia Linux</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Scale</span>
+        <span class="meta-val">5.3 million subscribers</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">Status</span>
+        <span class="meta-val">Active — M8 milestone cycle</span>
+      </div>
+      <div class="meta-row">
+        <span class="meta-key">LinkedIn</span>
+        <span class="meta-val"><a href="https://www.linkedin.com/in/peterkoay" target="_blank" rel="noopener">linkedin.com/in/peterkoay</a></span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <p>buktiq.ai is an independent AI-augmented QA framework developed by Peter Koay.<br>
+  Built at Astro Malaysia Holdings. All outcomes reflect internal production data.<br>
+  <a href="https://www.linkedin.com/in/peterkoay" target="_blank" rel="noopener">Connect on LinkedIn</a></p>
+</footer>
+
+<script>
+  const termLines = document.querySelectorAll('.trace-line');
+  const cursor = document.getElementById('cursor');
+
+  termLines.forEach(l => { l.style.opacity = '0'; });
+
+  let i = 0;
+  function revealLine() {
+    if (i < termLines.length) {
+      termLines[i].style.opacity = '1';
+      termLines[i].style.transition = 'opacity 0.25s ease';
+      i++;
+      setTimeout(revealLine, i < 3 ? 600 : 400);
+    } else {
+      cursor.style.opacity = '1';
+    }
+  }
+  setTimeout(revealLine, 400);
+
+  const faders = document.querySelectorAll('.fade-in');
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.08 });
+  faders.forEach(f => obs.observe(f));
+</script>
+</body>
+</html>
